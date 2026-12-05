@@ -24,18 +24,7 @@ from pathlib import Path
 
 IMAGE_NAME = "entry.png"
 SOURCE = Path(__file__).resolve().parent / IMAGE_NAME
-
-
-def digest(path):
-    """SHA-256 hex digest of a file, streamed in 1 MiB chunks."""
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        while True:
-            chunk = fh.read(1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
+CHUNK = 1024 * 1024
 
 
 def choose_output_dir():
@@ -46,6 +35,35 @@ def choose_output_dir():
     return Path(tempfile.gettempdir()) / "news-image-20261204-acct060-out"
 
 
+def digest(path):
+    """SHA-256 hex digest of a file, streamed in 1 MiB chunks."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(CHUNK)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def copy_verified(src, dst):
+    """Copy src to dst, then confirm the copy's SHA-256 matches."""
+    expected = digest(src)
+    with open(src, "rb") as fin, open(dst, "wb") as fout:
+        while True:
+            chunk = fin.read(CHUNK)
+            if not chunk:
+                break
+            fout.write(chunk)
+    actual = digest(dst)
+    if actual != expected:
+        print("error: copied image failed its integrity check",
+              file=sys.stderr)
+        return None
+    return actual
+
+
 def run():
     if not SOURCE.is_file():
         print("error: %s not found next to main.py" % IMAGE_NAME,
@@ -54,20 +72,11 @@ def run():
     target_dir = choose_output_dir()
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / IMAGE_NAME
-    expected = digest(SOURCE)
-    with open(SOURCE, "rb") as src, open(target, "wb") as dst:
-        while True:
-            chunk = src.read(1024 * 1024)
-            if not chunk:
-                break
-            dst.write(chunk)
-    actual = digest(target)
-    if actual != expected:
-        print("error: copied image failed its integrity check",
-              file=sys.stderr)
+    sha = copy_verified(SOURCE, target)
+    if sha is None:
         return 1
     print("wrote %s (%d bytes, sha256 %s)"
-          % (target, target.stat().st_size, actual[:16]))
+          % (target, target.stat().st_size, sha))
     return 0
 
 

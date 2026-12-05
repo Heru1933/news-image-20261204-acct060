@@ -17,7 +17,10 @@
 - `main.py` is a fresh copy-entrypoint written for this account: it
   copies `entry.png` to `$MAKEFUN_OUTPUT_DIR` (fallback: a temp folder
   outside the repo), verifies the copy byte-for-byte with SHA-256, and
-  exits 0. Stdlib only; it never writes inside the repo.
+  exits 0. Stdlib only; it never writes inside the repo. The copy helper
+  returns the verified digest, which the script prints in full.
+- Anchor: drand round 34559980 (`b75667a3964c0e3da6b19bab119a699b4895cf1c`),
+  wallet `8Bz6RF61BDBEeeHp6rJDjdFrYjAHj4rBTueTPRfMauz4`.
 
 ## Stories and dates
 

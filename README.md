@@ -39,3 +39,5 @@ python3 main.py
 
 `main.py` copies `entry.png` to `$MAKEFUN_OUTPUT_DIR` (or a temp folder
 outside the repo when unset), verifies the copy with SHA-256, and exits 0.
+The copy is checked byte-for-byte: the printed digest must equal the
+source digest, otherwise the script fails instead of reporting success.
